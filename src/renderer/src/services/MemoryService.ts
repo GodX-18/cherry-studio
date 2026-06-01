@@ -209,12 +209,22 @@ class MemoryService {
 
       const memoryConfig = selectMemoryConfig(store.getState())
       const embeddingModel = memoryConfig.embeddingModel
+      const resolvedEmbeddingModel = getModel(embeddingModel?.id, embeddingModel?.provider)
+
+      if (!resolvedEmbeddingModel) {
+        logger.info('Memory embedding model is not configured, skipping embedding API client setup')
+        return window.api.memory.setConfig({
+          ...memoryConfig,
+          embeddingModel: undefined,
+          embeddingApiClient: undefined
+        })
+      }
 
       // Get knowledge base params for memory
       const { embedApiClient: embeddingApiClient } = getKnowledgeBaseParams({
         id: 'memory',
         name: 'Memory',
-        model: getModel(embeddingModel?.id, embeddingModel?.provider),
+        model: resolvedEmbeddingModel,
         dimensions: memoryConfig.embeddingDimensions,
         items: [],
         created_at: now(),
